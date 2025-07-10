@@ -1,0 +1,9 @@
+@let clients = (clients$ | async)!;
+
+<div>
+    <h1>Клиенты</h1>
+    <app-clients-table
+     [clients]="clients"
+    ></app-clients-table>
+</div>
+
