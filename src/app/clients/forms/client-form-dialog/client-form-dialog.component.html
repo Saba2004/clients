@@ -1,0 +1,56 @@
+<h2 mat-dialog-title class="dialog-title">{{ data ? 'Редактировать' : 'Добавить' }} клиента</h2>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="form" class="client-form">
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Имя</mat-label>
+        <input matInput formControlName="name" placeholder="Введите имя">
+        <mat-icon matPrefix>person</mat-icon>
+        @if (form.controls["name"].hasError('required')) {
+          <mat-error><mat-icon>error</mat-icon>Обязательное поле</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Фамилия</mat-label>
+        <input matInput formControlName="surname" placeholder="Введите фамилию">
+        <mat-icon matPrefix>people</mat-icon>
+        @if (form.controls["surname"].hasError('required')) {
+          <mat-error><mat-icon>error</mat-icon>Обязательное поле</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" placeholder="example@mail.com">
+        <mat-icon matPrefix>email</mat-icon>
+        @if (form.controls["email"].hasError('required')) {
+          <mat-error><mat-icon>error</mat-icon>Обязательное поле</mat-error>
+        }
+        @if (form.controls["email"].hasError('email')) {
+          <mat-error><mat-icon>error</mat-icon>Введите корректный email</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Телефон</mat-label>
+        <input matInput formControlName="phone" placeholder="+7 (XXX) XXX-XX-XX">
+        <mat-icon matPrefix>phone</mat-icon>
+        @if (form.controls["phone"].hasError('required')) {
+          <mat-error><mat-icon>error</mat-icon>Обязательное поле</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-stroked-button (click)="onCancel()" class="cancel-btn">Отмена</button>
+  <button mat-raised-button color="primary" (click)="onSave()" [disabled]="form.invalid" class="save-btn">
+    <mat-icon>save</mat-icon>
+    Сохранить
+  </button>
+</mat-dialog-actions>

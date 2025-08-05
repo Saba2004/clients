@@ -4,5 +4,4 @@ export interface Client {
     surname: string;
     email: string;
     phone: string;
-    selected: boolean;
 };

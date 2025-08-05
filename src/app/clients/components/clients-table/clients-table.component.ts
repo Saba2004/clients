@@ -1,11 +1,11 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
-  Component,
+  Component, computed,
   inject,
   Input,
-  OnInit,
-  Output,
+  OnInit, output,
+  Output, Signal, signal,
   ViewChild
 } from '@angular/core';
 import { Client } from '../../interfaces/client.interface';
@@ -18,15 +18,14 @@ import { FormsModule } from '@angular/forms';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {MatSort, MatSortHeader, MatSortModule, Sort} from '@angular/material/sort';
 import { SelectionModel } from '@angular/cdk/collections';
-import EventEmitter from 'node:events';
+import {EventEmitter} from '@angular/core';
 import {MatFormField, MatInput, MatLabel} from '@angular/material/input';
-import {MatTooltip} from '@angular/material/tooltip';
-import {CreateClient} from '../../interfaces/create-client.interface';
+import {ConfirmDialogService} from '../../../shared/forms/confirm-dialog/confirm-dialog.service';
 
 
 @Component({
   selector: 'app-clients-table',
-  imports: [MatTableModule, MatIconModule, MatButtonModule, MatCheckboxModule, FormsModule, MatSort, MatSortHeader, MatSortModule, MatLabel, MatFormField, MatInput, MatTooltip],
+  imports: [MatTableModule, MatIconModule, MatButtonModule, MatCheckboxModule, FormsModule, MatSort, MatSortHeader, MatSortModule, MatLabel, MatFormField, MatInput],
   templateUrl: './clients-table.component.html',
   styleUrl: './clients-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -34,9 +33,15 @@ import {CreateClient} from '../../interfaces/create-client.interface';
 export class ClientsTableComponent implements OnInit, AfterViewInit {
   private _liveAnnouncer = inject(LiveAnnouncer);
   private _clients: Client[] = [];
+  private confirmDialogService: ConfirmDialogService = inject(ConfirmDialogService);
   // Инициализируем dataSource с пустым массивом
   dataSource: MatTableDataSource<Client> = new MatTableDataSource<Client>([]);
   selection = new SelectionModel<Client>(true, []);
+
+  selectedClients = signal<Client[]>(this.selection.selected);
+
+  // Вычисляемый сигнал для количества выбранных
+  selectedCount = computed(() => this.selectedClients().length);
 
 
   @Input()
@@ -52,7 +57,8 @@ export class ClientsTableComponent implements OnInit, AfterViewInit {
 
 
   @Output() clientAdd = new EventEmitter<void>();
-
+  @Output() clientEdit = new EventEmitter<Client>();
+  @Output() clientDelete = new EventEmitter<Client[]>();
 
 
   @ViewChild(MatSort) sort!: MatSort;
@@ -111,8 +117,18 @@ export class ClientsTableComponent implements OnInit, AfterViewInit {
     this.clientAdd.emit()
   }
 
-  deleteSelectedClients() {
-    console.log(this.clients);
+  onClientEdit(client: Client) {
+    this.clientEdit.emit(client);
+  }
+
+  onDeleteClient() {
+    const selectedSignal = this.selection.selected;
+    this.confirmDialogService.confirm(selectedSignal.length).afterClosed().subscribe((data) => {
+      if(data) {
+        this.clientDelete.emit(selectedSignal);
+        this.selection.clear();
+      }
+    })
   }
 }
 

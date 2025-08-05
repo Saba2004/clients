@@ -1,11 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { filter, map, Observable, of } from 'rxjs';
+import {delay, filter, map, Observable, of} from 'rxjs';
 import { ClientsApiService } from './clients-api.service';
 import { Client } from '../interfaces/client.interface';
 import { LocalStorageService } from '../../shared/utils/local-storage.service';
 import { StorageKey } from '../../shared/enums/storage-key.enum';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {Sort} from '@angular/material/sort';
+import {MatDialog} from '@angular/material/dialog';
+import {FormDialogComponent} from '../forms/client-form-dialog/client-form-dialog.component';
 
 @Injectable({
   providedIn: 'root'
@@ -23,12 +25,9 @@ export class ClientsService {
 
     return this.clientsApiService.get().pipe(
       map(({ users }) => users.map(
-        (client, id) => ({...client, id, selected: false})
+        (client, id) => ({...client, id })
       ))
     );
   }
 
-  sortTable(sortState: string) {
-
-  }
 }

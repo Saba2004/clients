@@ -1,0 +1,6 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+// Плавные переходы
+.mat-row, .mat-header-row, .mat-cell, .mat-header-cell {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
