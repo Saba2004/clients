@@ -1,8 +1,8 @@
-import { inject, Injectable } from "@angular/core";
-import { BehaviorSubject } from "rxjs";
-import { Client } from "../interfaces/client.interface";
-import { LocalStorageService } from "../../shared/utils/local-storage.service";
-import { StorageKey } from "../../shared/enums/storage-key.enum";
+import {inject, Injectable} from "@angular/core";
+import {BehaviorSubject} from "rxjs";
+import {Client} from "../interfaces/client.interface";
+import {LocalStorageService} from "../../shared/utils/local-storage.service";
+import {StorageKey} from "../../shared/enums/storage-key.enum";
 
 
 @Injectable({ providedIn: "root" })
@@ -18,6 +18,10 @@ export class ClientState {
 
     set clients(clients: Client[]) {
         this.clients$$.next(clients);
-        this.storage.set(StorageKey.Clients, clients);
+        if(!this.clients.length) {
+          this.storage.removeItem(StorageKey.Clients)
+        } else {
+          this.storage.set(StorageKey.Clients, clients);
+        }
     };
 }

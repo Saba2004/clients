@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import {ClientsComponent} from './pages/clients/clients.component';
 
 export const clientsRoutes: Routes = [
     {

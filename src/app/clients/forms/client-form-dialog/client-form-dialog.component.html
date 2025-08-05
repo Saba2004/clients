@@ -48,7 +48,7 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
-  <button mat-stroked-button (click)="onCancel()" class="cancel-btn">Отмена</button>
+  <button mat-stroked-button mat-dialog-close class="cancel-btn">Отмена</button>
   <button mat-raised-button color="primary" (click)="onSave()" [disabled]="form.invalid" class="save-btn">
     <mat-icon>save</mat-icon>
     Сохранить

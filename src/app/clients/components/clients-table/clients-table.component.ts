@@ -1,12 +1,10 @@
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
-  Component, computed,
+  Component, DestroyRef, ElementRef,
   inject,
   Input,
-  OnInit, output,
-  Output, Signal, signal,
-  ViewChild
+  OnInit, Output, ViewChild
 } from '@angular/core';
 import { Client } from '../../interfaces/client.interface';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
@@ -21,47 +19,38 @@ import { SelectionModel } from '@angular/cdk/collections';
 import {EventEmitter} from '@angular/core';
 import {MatFormField, MatInput, MatLabel} from '@angular/material/input';
 import {ConfirmDialogService} from '../../../shared/forms/confirm-dialog/confirm-dialog.service';
+import {debounceTime, distinctUntilChanged, fromEvent, map, tap} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 
 
 @Component({
   selector: 'app-clients-table',
   imports: [MatTableModule, MatIconModule, MatButtonModule, MatCheckboxModule, FormsModule, MatSort, MatSortHeader, MatSortModule, MatLabel, MatFormField, MatInput],
+  providers: [ConfirmDialogService],
   templateUrl: './clients-table.component.html',
   styleUrl: './clients-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClientsTableComponent implements OnInit, AfterViewInit {
   private _liveAnnouncer = inject(LiveAnnouncer);
-  private _clients: Client[] = [];
-  private confirmDialogService: ConfirmDialogService = inject(ConfirmDialogService);
-  // Инициализируем dataSource с пустым массивом
-  dataSource: MatTableDataSource<Client> = new MatTableDataSource<Client>([]);
-  selection = new SelectionModel<Client>(true, []);
-
-  selectedClients = signal<Client[]>(this.selection.selected);
-
-  // Вычисляемый сигнал для количества выбранных
-  selectedCount = computed(() => this.selectedClients().length);
+  private readonly destroyRef$ = inject(DestroyRef);
+  readonly dataSource: MatTableDataSource<Client> = new MatTableDataSource<Client>([]);
+  readonly selection = new SelectionModel<Client>(true, []);
 
 
   @Input()
   set clients(value: Client[]) {
-    this._clients = value;
-    if (this.dataSource) {
-      this.dataSource.data = value;
-    }
-  }
-  get clients(): Client[] {
-    return this._clients;
+    this.dataSource.data = value;
   }
 
 
   @Output() clientAdd = new EventEmitter<void>();
   @Output() clientEdit = new EventEmitter<Client>();
-  @Output() clientDelete = new EventEmitter<Client[]>();
+  @Output() clientsDelete = new EventEmitter<Client[]>();
 
 
   @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild('inputElement', { static: true }) inputElement!: ElementRef<HTMLInputElement>;
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort;
@@ -70,14 +59,10 @@ export class ClientsTableComponent implements OnInit, AfterViewInit {
   readonly displayedColumns: (keyof Columns)[] = ['select','name', 'surname', 'email', 'phone'];
 
   ngOnInit() {
-    // Инициализируем данные
-    this.dataSource.data = this.clients;
-    console.log(this.clients);
+    this.applyFilter().subscribe()
   }
 
-
   announceSortChange(sortState: Sort) {
-    console.log(sortState);
     if (sortState) {
       this._liveAnnouncer.announce(`Sorted ${sortState.direction}ending`)
     } else {
@@ -100,18 +85,15 @@ export class ClientsTableComponent implements OnInit, AfterViewInit {
     return numSelected === numRows
   }
 
-  checkboxLabel(row?: Client) {
-    if (!row) {
-      return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.id + 1}`;
+  applyFilter() {
+    return fromEvent(this.inputElement.nativeElement, 'input').pipe(
+      map((event: Event) => (event.target as HTMLInputElement).value.trim()),
+      debounceTime(500),
+      distinctUntilChanged(),
+      tap((value) => this.dataSource.filter = value.toLowerCase()),
+      takeUntilDestroyed(this.destroyRef$),
+    )
   }
-
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
 
   onClientAdd() {
     this.clientAdd.emit()
@@ -122,13 +104,8 @@ export class ClientsTableComponent implements OnInit, AfterViewInit {
   }
 
   onDeleteClient() {
-    const selectedSignal = this.selection.selected;
-    this.confirmDialogService.confirm(selectedSignal.length).afterClosed().subscribe((data) => {
-      if(data) {
-        this.clientDelete.emit(selectedSignal);
-        this.selection.clear();
-      }
-    })
+    const selected = this.selection.selected;
+    this.clientsDelete.emit(selected);
   }
 }
 

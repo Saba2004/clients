@@ -1,13 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import {delay, filter, map, Observable, of} from 'rxjs';
+import { map, Observable, of} from 'rxjs';
 import { ClientsApiService } from './clients-api.service';
 import { Client } from '../interfaces/client.interface';
 import { LocalStorageService } from '../../shared/utils/local-storage.service';
 import { StorageKey } from '../../shared/enums/storage-key.enum';
-import {LiveAnnouncer} from '@angular/cdk/a11y';
-import {Sort} from '@angular/material/sort';
-import {MatDialog} from '@angular/material/dialog';
-import {FormDialogComponent} from '../forms/client-form-dialog/client-form-dialog.component';
+import {ClientState} from '../state/clients.state';
+import {ClientForm} from '../interfaces/client-form.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +13,8 @@ import {FormDialogComponent} from '../forms/client-form-dialog/client-form-dialo
 export class ClientsService {
   private readonly clientsApiService = inject(ClientsApiService);
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly clientState = inject(ClientState);
+
 
   get(): Observable<Client[]> {
     const clientsFromLocalStorage = this.localStorageService.get<Client[]>(StorageKey.Clients);
@@ -28,6 +28,27 @@ export class ClientsService {
         (client, id) => ({...client, id })
       ))
     );
+  }
+
+  edit(editedClient: Client) {
+    const editedClientId = editedClient.id;
+    this.clientState.clients = this.clientState.clients.map((client) => {
+      if(client.id === editedClientId) {
+        return editedClient
+      }
+      return client;
+    })
+  }
+
+  add(client: ClientForm) {
+    const newClientId = new Date().getTime();
+    const newClient = { id: newClientId, ...client };
+    this.clientState.clients = [...this.clientState.clients, newClient];
+  }
+
+  delete(clients: Client[]) {
+    const arrId = clients.map(client => client.id);
+    this.clientState.clients = this.clientState.clients.filter(client => !arrId.includes(client.id));
   }
 
 }

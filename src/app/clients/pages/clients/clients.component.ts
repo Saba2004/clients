@@ -9,6 +9,7 @@ import {Client} from '../../interfaces/client.interface';
 import {ConfirmDialogService} from '../../../shared/forms/confirm-dialog/confirm-dialog.service';
 import {LoadingService} from '../../../shared/services/loading.service';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
+import {filter, tap} from 'rxjs';
 
 
 @Component({
@@ -22,10 +23,9 @@ import {MatProgressSpinner} from '@angular/material/progress-spinner';
 export class ClientsComponent implements OnInit {
   private readonly clientsFacade = inject(ClientsFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly confirmDialogService = inject(ConfirmDialogService);
+  private readonly clientDialogService = inject(ClientDialogService);
   readonly loadingService = inject(LoadingService);
-  private readonly injector = inject(Injector);
-
-
 
   readonly clients$ = this.clientsFacade.clients$;
 
@@ -38,26 +38,36 @@ export class ClientsComponent implements OnInit {
   }
 
   onAddClient() {
-    this.loadingService.show();
-    setTimeout(() => {
-      this.clientsFacade.addClient()
-      this.loadingService.hide();
-    }, 1000)
+    this.clientDialogService.open().afterClosed().pipe(
+      tap((newClient) => {
+        if(newClient) {
+          this.clientsFacade.addClient(newClient);
+        }
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
   }
 
   onEditClient(client: Client) {
-    this.loadingService.show();
-    setTimeout(() => {
-      this.clientsFacade.editClient(client)
-      this.loadingService.hide();
-    }, 1000)
+    this.clientDialogService.open(client).afterClosed().pipe(
+      tap((data) => {
+        if(data) {
+          const editedClient = {id: client.id, ...data };
+          this.clientsFacade.editClient(editedClient);
+        }
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe()
   }
 
-  onDeleteClient(deletedClients: Client[]) {
-    this.loadingService.show();
-    setTimeout(() => {
-      this.clientsFacade.deleteClient(deletedClients)
-      this.loadingService.hide();
-    }, 500)
+  onDeleteClient(clients: Client[]) {
+    const clientLength = clients.length;
+    this.confirmDialogService.confirm(clientLength).afterClosed().pipe(
+      filter(Boolean),
+      tap(() => {
+        this.clientsFacade.deleteClient(clients)
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe()
   }
 }

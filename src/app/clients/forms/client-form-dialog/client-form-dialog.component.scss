@@ -1,0 +1,164 @@
+// Основные цвета
+$primary-blue: #1976d2;
+$light-blue: #e3f2fd;
+$accent-blue: #64b5f6;
+$error-red: #f44336;
+
+// Диалоговое окно
+.mat-mdc-dialog-container {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.dialog-title {
+  color: $primary-blue;
+  font-weight: 500;
+  padding: 20px 24px 10px;
+  margin: 0 20px;
+  display: flex;
+  align-items: center;
+
+  mat-icon {
+    margin-right: 10px;
+    color: $primary-blue;
+  }
+}
+
+.dialog-content {
+  padding: 10px 24px;
+}
+
+.client-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  gap: 20px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.form-field {
+  flex: 1;
+
+  .mat-mdc-text-field-wrapper {
+    background-color: white;
+    border-radius: 8px !important;
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background-color: white !important;
+  }
+
+  .mat-mdc-form-field-infix {
+    padding-top: 16px !important;
+    padding-bottom: 16px !important;
+  }
+
+  .mat-mdc-input-element {
+    color: #424242;
+    font-size: 14px;
+    padding-left: 8px;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    min-height: 18px;
+  }
+
+  .mat-icon[matPrefix] {
+    margin-right: 8px;
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  .mat-mdc-form-field-error {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    margin-top: 4px;
+
+    mat-icon {
+      font-size: 16px;
+      height: 16px;
+      width: 16px;
+      margin-right: 4px;
+    }
+  }
+}
+
+// Стили для кнопок
+.dialog-actions {
+  padding: 16px 24px;
+  margin: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+  button {
+    margin-left: 10px;
+    border-radius: 8px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0 16px;
+    min-width: 100px;
+    transition: all 0.3s ease;
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+
+  .cancel-btn {
+    color: #757575;
+    border: 1px solid #e0e0e0;
+
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+
+  .save-btn {
+    background-color: $primary-blue;
+    color: white;
+
+    &:hover {
+      background-color: darken($primary-blue, 5%);
+      box-shadow: 0 2px 8px rgba($primary-blue, 0.3);
+    }
+
+    &:disabled {
+      background-color: #bdbdbd;
+      color: #757575;
+    }
+  }
+}
+
+// Анимации
+.mat-mdc-form-field {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Кастомизация outline
+.mat-mdc-form-field-outline .mat-mdc-form-field-outline-start,
+.mat-mdc-form-field-outline .mat-mdc-form-field-outline-gap,
+.mat-mdc-form-field-outline .mat-mdc-form-field-outline-end {
+  border-width: 1px !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+.mat-mdc-form-field:hover .mat-mdc-form-field-outline .mat-mdc-form-field-outline-start,
+.mat-mdc-form-field:hover .mat-mdc-form-field-outline .mat-mdc-form-field-outline-gap,
+.mat-mdc-form-field:hover .mat-mdc-form-field-outline .mat-mdc-form-field-outline-end {
+  border-color: rgba(0, 0, 0, 0.24) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline .mat-mdc-form-field-outline-start,
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline .mat-mdc-form-field-outline-gap,
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline .mat-mdc-form-field-outline-end {
+  border-width: 2px !important;
+  border-color: $primary-blue !important;
+}

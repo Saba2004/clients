@@ -39,7 +39,6 @@ export class LocalStorageService {
       this.storage?.setItem(key, item);
       return true
     } catch (err) {
-      console.log(err);
       return false;
     }
   };
